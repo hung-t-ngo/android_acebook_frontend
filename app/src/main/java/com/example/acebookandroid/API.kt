@@ -8,6 +8,7 @@ import org.http4k.core.Method
 import org.http4k.core.Request
 import org.http4k.core.Status
 
+class UnauthorizedException : Exception("Session expired")
 object API {
     private val client = OkHttp()
     private val json = Json { ignoreUnknownKeys = true }
@@ -17,6 +18,10 @@ object API {
         val response = withContext(Dispatchers.IO){
             client(Request(Method.GET, "$BASE_URL/posts"))
                 .header("Authorization", "Bearer $token")
+        }
+
+        if (response.status == Status.UNAUTHORIZED){
+            throw UnauthorizedException()
         }
 
         if (response.status != Status.OK){
@@ -33,6 +38,10 @@ object API {
                 .header("Content Type", "application/json")
                 .body("""{"content": "$content"}""")
 
+        }
+
+        if (response.status == Status.UNAUTHORIZED){
+            throw UnauthorizedException()
         }
 
         if (response.status != Status.OK){
