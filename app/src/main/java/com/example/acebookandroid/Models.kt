@@ -21,3 +21,8 @@ data class PostsResponse(
     val posts: List<Post>,
     val token: String
 )
+
+@Serializable
+data class CreatedPostResponse(
+    val token: String
+)
